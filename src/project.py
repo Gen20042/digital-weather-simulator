@@ -1,6 +1,7 @@
 
 import pygame
 import random
+import math
 
 # Window settings
 WIDTH = 900
@@ -12,8 +13,12 @@ RAIN_SKY = (85, 80, 120)
 CLOUD = (125, 120, 155)
 RAIN = (170, 205, 255)
 
+SNOW_SKY = (165, 187, 215)
+SNOW_CLOUD = (225, 234, 245)
+WHITE = (255, 255, 255)
 
-# Create raindrops with random positions and speeds
+
+# Create raindrops
 def create_raindrops():
     drops = []
 
@@ -27,15 +32,30 @@ def create_raindrops():
     return drops
 
 
-# Draw clouds using circles
-def draw_clouds(screen):
+# Create snowflakes
+def create_snowflakes():
+    flakes = []
+
+    for i in range(120):
+        x = random.randint(0, WIDTH)
+        y = random.randint(0, HEIGHT)
+        speed = random.uniform(1, 3)
+        size = random.randint(2, 5)
+
+        flakes.append([x, y, speed, size])
+
+    return flakes
+
+
+# Draw clouds
+def draw_clouds(screen, color):
     for x in range(50, WIDTH, 180):
-        pygame.draw.circle(screen, CLOUD, (x, 80), 50)
-        pygame.draw.circle(screen, CLOUD, (x + 45, 55), 55)
-        pygame.draw.circle(screen, CLOUD, (x + 90, 80), 45)
+        pygame.draw.circle(screen, color, (x, 80), 50)
+        pygame.draw.circle(screen, color, (x + 45, 55), 55)
+        pygame.draw.circle(screen, color, (x + 90, 80), 45)
 
 
-# Move and draw the raindrops
+# Animate raindrops
 def draw_rain(screen, drops):
     for drop in drops:
         drop[1] += drop[2]
@@ -55,6 +75,26 @@ def draw_rain(screen, drops):
         )
 
 
+# Animate snowflakes
+def draw_snow(screen, flakes):
+    for flake in flakes:
+        flake[1] += flake[2]
+        flake[0] += math.sin(flake[1] / 30) * 0.8
+
+        if flake[1] > HEIGHT:
+            flake[0] = random.randint(0, WIDTH)
+            flake[1] = random.randint(-100, 0)
+
+        flake[0] %= WIDTH
+
+        pygame.draw.circle(
+            screen,
+            WHITE,
+            (int(flake[0]), int(flake[1])),
+            flake[3]
+        )
+
+
 def main():
     pygame.init()
 
@@ -62,7 +102,11 @@ def main():
     pygame.display.set_caption("Digital Weather Simulator")
 
     clock = pygame.time.Clock()
+
     drops = create_raindrops()
+    flakes = create_snowflakes()
+
+    weather = "rain"
     running = True
 
     while running:
@@ -70,10 +114,25 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-        screen.fill(RAIN_SKY)
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_1:
+                    weather = "rain"
 
-        draw_clouds(screen)
-        draw_rain(screen, drops)
+                elif event.key == pygame.K_2:
+                    weather = "snow"
+
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
+
+        if weather == "rain":
+            screen.fill(RAIN_SKY)
+            draw_clouds(screen, CLOUD)
+            draw_rain(screen, drops)
+
+        elif weather == "snow":
+            screen.fill(SNOW_SKY)
+            draw_clouds(screen, SNOW_CLOUD)
+            draw_snow(screen, flakes)
 
         pygame.display.flip()
         clock.tick(FPS)
