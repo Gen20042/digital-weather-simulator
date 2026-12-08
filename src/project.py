@@ -2,7 +2,8 @@
 import pygame
 import random
 import math
-
+from pathlib import Path
+from PIL import Image, ImageSequence
 # Window settings
 WIDTH = 900
 HEIGHT = 600
@@ -205,7 +206,7 @@ def draw_landscape(screen, weather):
 
 
 # Draw the title and weather controls
-def draw_interface(screen, weather):
+def draw_interface(screen, weather, muted):
     title_font = pygame.font.SysFont("Arial", 28, bold=True)
     small_font = pygame.font.SysFont("Arial", 18)
     button_font = pygame.font.SysFont("Arial", 20, bold=True)
@@ -253,7 +254,7 @@ def draw_interface(screen, weather):
     # Bottom navigation panel
     pygame.draw.rect(
         screen, panel,
-        (145, 535, 610, 50),
+        (65, 535, 770, 50),
         border_radius=14
     )
 
@@ -261,11 +262,12 @@ def draw_interface(screen, weather):
         ("1 - Rain", "rain"),
         ("2 - Snow", "snow"),
         ("3 - Sunny", "sunny"),
+        ("M - Off" if muted else "M - On", "sound"),
         ("ESC - Exit", "exit")
     ]
 
     for i, (name, mode) in enumerate(controls):
-        x = 155 + i * 150
+        x = 80 + i * 150
 
         if weather == mode:
             color = selected
@@ -284,18 +286,88 @@ def draw_interface(screen, weather):
         )
 
 
+# Play background audio based on the weather
+def play_weather_sound(weather):
+    sound_folder = Path(__file__).resolve().parent.parent / "assets" / "sounds"
+
+    sounds = {
+        "rain": "rain.wav",
+        "snow": "snow.mp3",
+        "sunny": "sunny.mp3"
+    }
+
+    sound_file = sound_folder / sounds[weather]
+
+    try:
+        pygame.mixer.music.stop()
+        pygame.mixer.music.load(str(sound_file))
+        pygame.mixer.music.set_volume(0.25)
+        pygame.mixer.music.play(-1)
+
+    except (pygame.error, OSError) as error:
+        print("Audio error:", error)
+def load_duck_gif(filename):
+    frames = []
+    durations = []
+
+    image_path = (
+        Path(__file__).resolve().parent.parent
+        / "assets" / "images" / filename
+    )
+
+    with Image.open(image_path) as gif:
+        for frame in ImageSequence.Iterator(gif):
+            duration = max(20, frame.info.get("duration", 100))
+            frame = frame.convert("RGBA")
+
+            frame.thumbnail((240, 185), Image.Resampling.LANCZOS)
+
+            surface = pygame.image.frombytes(
+                frame.tobytes(),
+                frame.size,
+                "RGBA"
+            ).convert_alpha()
+
+            frames.append(surface)
+            durations.append(duration)
+
+    return frames, durations
+def draw_duck(screen, weather, duck_animations):
+    frames, durations = duck_animations[weather]
+
+    total_duration = sum(durations)
+    animation_time = pygame.time.get_ticks() % total_duration
+
+    frame_index = 0
+
+    for i, duration in enumerate(durations):
+        if animation_time < duration:
+            frame_index = i
+            break
+        animation_time -= duration
+
+    duck = frames[frame_index]
+
+    duck_rect = duck.get_rect(midbottom=(450, 525))
+    screen.blit(duck, duck_rect)
 def main():
     pygame.init()
 
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Digital Weather Simulator")
-
+    duck_animations = {
+        "rain": load_duck_gif("duck_rain.gif"),
+        "snow": load_duck_gif("duck_snow.gif"),
+        "sunny": load_duck_gif("duck_sunny.gif")
+    }
     clock = pygame.time.Clock()
 
     drops = create_raindrops()
     flakes = create_snowflakes()
 
     weather = "rain"
+    muted = False
+    play_weather_sound(weather)
     running = True
 
     while running:
@@ -306,13 +378,23 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
                     weather = "rain"
+                    play_weather_sound(weather)
 
                 elif event.key == pygame.K_2:
                     weather = "snow"
+                    play_weather_sound(weather)
                 elif event.key == pygame.K_3:
                     weather = "sunny"
+                    play_weather_sound(weather)
+                elif event.key == pygame.K_m:
+                    muted = not muted
                 elif event.key == pygame.K_ESCAPE:
                     running = False
+                if pygame.mixer.get_init():
+                    if muted:
+                        pygame.mixer.music.set_volume(0)
+                    else:
+                        pygame.mixer.music.set_volume(0.25)
 
         
         if weather == "rain":
@@ -331,7 +413,9 @@ def main():
             screen.fill(SUNNY_SKY)
             draw_landscape(screen, weather)
             draw_sunshine(screen)
-        draw_interface(screen, weather)
+            
+        draw_duck(screen, weather, duck_animations)
+        draw_interface(screen, weather, muted)
         pygame.display.flip()
         clock.tick(FPS)
 
