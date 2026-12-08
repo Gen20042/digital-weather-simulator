@@ -134,6 +134,76 @@ def draw_sunshine(screen):
 
 
 
+# Draw scenery based on the selected weather
+def draw_landscape(screen, weather):
+
+    if weather == "rain":
+        mountain = (130, 125, 157)
+        hill = (119, 124, 152)
+        ground = (98, 107, 130)
+        tree = (70, 92, 105)
+
+    elif weather == "snow":
+        mountain = (131, 157, 187)
+        hill = (220, 230, 243)
+        ground = (244, 247, 255)
+        tree = (129, 158, 175)
+
+    else:
+        mountain = (145, 183, 174)
+        hill = (169, 211, 162)
+        ground = (125, 187, 138)
+        tree = (80, 140, 115)
+
+    # Mountains
+    pygame.draw.polygon(screen, mountain, [
+        (0, 450), (180, 240), (400, 450)
+    ])
+
+    pygame.draw.polygon(screen, mountain, [
+        (300, 450), (580, 270), (900, 450)
+    ])
+
+    # Rolling hills
+    pygame.draw.ellipse(
+        screen, hill, (-200, 380, 950, 400)
+    )
+
+    pygame.draw.ellipse(
+        screen, ground, (250, 430, 850, 350)
+    )
+
+    # Pine trees
+    for x, y in [(80, 470), (160, 510),
+                 (720, 480), (820, 530)]:
+
+        pygame.draw.rect(
+            screen, (136, 115, 107),
+            (x - 6, y, 12, 35)
+        )
+
+        pygame.draw.polygon(screen, tree, [
+            (x, y - 90),
+            (x - 35, y - 20),
+            (x + 35, y - 20)
+        ])
+
+        pygame.draw.polygon(screen, tree, [
+            (x, y - 55),
+            (x - 45, y + 10),
+            (x + 45, y + 10)
+        ])
+
+        # Snow on trees
+        if weather == "snow":
+            pygame.draw.polygon(screen, WHITE, [
+                (x, y - 90),
+                (x - 17, y - 55),
+                (x + 17, y - 55)
+            ])
+
+
+
 def main():
     pygame.init()
 
@@ -164,18 +234,24 @@ def main():
                 elif event.key == pygame.K_ESCAPE:
                     running = False
 
+        
         if weather == "rain":
             screen.fill(RAIN_SKY)
+            draw_landscape(screen, weather)
             draw_clouds(screen, CLOUD)
             draw_rain(screen, drops)
 
         elif weather == "snow":
             screen.fill(SNOW_SKY)
+            draw_landscape(screen, weather)
             draw_clouds(screen, SNOW_CLOUD)
             draw_snow(screen, flakes)
+
         elif weather == "sunny":
             screen.fill(SUNNY_SKY)
+            draw_landscape(screen, weather)
             draw_sunshine(screen)
+
         pygame.display.flip()
         clock.tick(FPS)
 
