@@ -204,6 +204,86 @@ def draw_landscape(screen, weather):
 
 
 
+# Draw the title and weather controls
+def draw_interface(screen, weather):
+    title_font = pygame.font.SysFont("Arial", 28, bold=True)
+    small_font = pygame.font.SysFont("Arial", 18)
+    button_font = pygame.font.SysFont("Arial", 20, bold=True)
+
+    panel = (250, 247, 255)
+    text_color = (72, 64, 93)
+    selected = (216, 199, 237)
+    unselected = (237, 232, 245)
+
+    # Top title panel
+    pygame.draw.rect(
+        screen, panel,
+        (20, 20, 860, 65),
+        border_radius=16
+    )
+
+    title = title_font.render(
+        "Digital Weather Simulator", True, text_color
+    )
+    screen.blit(title, (40, 28))
+
+    subtitle = small_font.render(
+        "Explore the changing weather", True, text_color
+    )
+    screen.blit(subtitle, (40, 57))
+
+    # Current weather indicator
+    weather_names = {
+        "rain": "Rainy Day",
+        "snow": "Snowy Day",
+        "sunny": "Sunny Day"
+    }
+
+    pygame.draw.rect(
+        screen, selected,
+        (710, 34, 150, 36),
+        border_radius=12
+    )
+
+    label = button_font.render(
+        weather_names[weather], True, text_color
+    )
+    screen.blit(label, label.get_rect(center=(785, 52)))
+
+    # Bottom navigation panel
+    pygame.draw.rect(
+        screen, panel,
+        (145, 535, 610, 50),
+        border_radius=14
+    )
+
+    controls = [
+        ("1 - Rain", "rain"),
+        ("2 - Snow", "snow"),
+        ("3 - Sunny", "sunny"),
+        ("ESC - Exit", "exit")
+    ]
+
+    for i, (name, mode) in enumerate(controls):
+        x = 155 + i * 150
+
+        if weather == mode:
+            color = selected
+        else:
+            color = unselected
+
+        pygame.draw.rect(
+            screen, color,
+            (x, 543, 140, 34),
+            border_radius=8
+        )
+
+        text = button_font.render(name, True, text_color)
+        screen.blit(
+            text, text.get_rect(center=(x + 70, 560))
+        )
+
+
 def main():
     pygame.init()
 
@@ -251,7 +331,7 @@ def main():
             screen.fill(SUNNY_SKY)
             draw_landscape(screen, weather)
             draw_sunshine(screen)
-
+        draw_interface(screen, weather)
         pygame.display.flip()
         clock.tick(FPS)
 
