@@ -292,7 +292,7 @@ def play_weather_sound(weather):
 
     sounds = {
         "rain": "rain.wav",
-        "snow": "snow.mp3",
+        "snow": "snow.wav",
         "sunny": "sunny.mp3"
     }
 
@@ -301,7 +301,7 @@ def play_weather_sound(weather):
     try:
         pygame.mixer.music.stop()
         pygame.mixer.music.load(str(sound_file))
-        pygame.mixer.music.set_volume(0.25)
+        pygame.mixer.music.set_volume({"rain": 0.25, "snow": 0.10, "sunny": 0.15}[weather])
         pygame.mixer.music.play(-1)
 
     except (pygame.error, OSError) as error:
@@ -394,7 +394,7 @@ def main():
                     if muted:
                         pygame.mixer.music.set_volume(0)
                     else:
-                        pygame.mixer.music.set_volume(0.25)
+                        pygame.mixer.music.set_volume({"rain": 0.25, "snow": 0.10, "sunny": 0.15}[weather])
 
         
         if weather == "rain":

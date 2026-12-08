@@ -74,16 +74,20 @@ In the future, I would like to add more weather conditions, such as thunderstorm
 
 ## Audio Credits
 
-- Rain: "20260531 Raining in Bangkok 01" by kijjaz.
+## Audio Credits
+
+- Rain: "20260531 Raining in Bangkok 01" by kijjaz
   - Source: https://freesound.org/people/kijjaz/sounds/856405/
-  - License: Creative Commons Zero (CC0).
+  - License: CC0
 
-- Sunshine: "Sunny California neighbourhood spring and summer birds.MP3" by eric5335.
+- Snow: "FX Blizzard (JH).wav" by Johnnie_Holiday
+  - Source: https://freesound.org/people/Johnnie_Holiday/sounds/700233/
+  - License: CC0
+
+- Sunshine: "Sunny California neighbourhood spring and summer birds.MP3" by eric5335
   - Source: https://freesound.org/people/eric5335/sounds/343043/
-  - License: https://creativecommons.org/licenses/by-nc/3.0/
+  - License: CC BY-NC 3.0
+  - License URL: https://creativecommons.org/licenses/by-nc/3.0/
+  - For noncommercial use only.
 
-- Snow: Audio by JoelFazhari from Pixabay.
-  - Source: https://pixabay.com/users/joelfazhari-16466931/
-  - License: Pixabay Content License.
-
-The audio files were renamed for use in this educational, noncommercial project. Third-party audio remains subject to its original license.
+All audio files were renamed for use in the simulator, with playback volume adjusted through Python.
