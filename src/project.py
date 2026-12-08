@@ -16,7 +16,8 @@ RAIN = (170, 205, 255)
 SNOW_SKY = (165, 187, 215)
 SNOW_CLOUD = (225, 234, 245)
 WHITE = (255, 255, 255)
-
+SUNNY_SKY = (165, 217, 245)
+SUN = (255, 218, 117)
 
 # Create raindrops
 def create_raindrops():
@@ -95,6 +96,44 @@ def draw_snow(screen, flakes):
         )
 
 
+# Animate the sun and moving clouds
+def draw_sunshine(screen):
+    time = pygame.time.get_ticks() / 1000
+
+    sun_x = 450
+    sun_y = 260
+
+    # Rotating sun rays
+    for i in range(12):
+        angle = i * math.pi / 6 + time * 0.3
+
+        start_x = sun_x + math.cos(angle) * 100
+        start_y = sun_y + math.sin(angle) * 100
+
+        end_x = sun_x + math.cos(angle) * 135
+        end_y = sun_y + math.sin(angle) * 135
+
+        pygame.draw.line(
+            screen, SUN,
+            (int(start_x), int(start_y)),
+            (int(end_x), int(end_y)),
+            7
+        )
+
+    # Draw the sun
+    pygame.draw.circle(screen, SUN, (sun_x, sun_y), 80)
+
+    # Slowly moving clouds
+    for i in range(4):
+        x = int((i * 260 + time * 20) % (WIDTH + 200)) - 100
+        y = 90 + (i % 2) * 320
+
+        pygame.draw.circle(screen, WHITE, (x, y), 35)
+        pygame.draw.circle(screen, WHITE, (x + 40, y - 20), 45)
+        pygame.draw.circle(screen, WHITE, (x + 80, y), 35)
+
+
+
 def main():
     pygame.init()
 
@@ -120,7 +159,8 @@ def main():
 
                 elif event.key == pygame.K_2:
                     weather = "snow"
-
+                elif event.key == pygame.K_3:
+                    weather = "sunny"
                 elif event.key == pygame.K_ESCAPE:
                     running = False
 
@@ -133,7 +173,9 @@ def main():
             screen.fill(SNOW_SKY)
             draw_clouds(screen, SNOW_CLOUD)
             draw_snow(screen, flakes)
-
+        elif weather == "sunny":
+            screen.fill(SUNNY_SKY)
+            draw_sunshine(screen)
         pygame.display.flip()
         clock.tick(FPS)
 
